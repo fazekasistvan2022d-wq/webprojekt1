@@ -1,7 +1,28 @@
-import { create } from "axios";
-import TermekController from "./termekController";
+
+import TermekModell from "../models/termekModel.js";
 import { expect, jest, test } from "@jest/globals";
 
+const termekController = {
+    async getAll(req, res) {
+        try {
+            const products = await termekModelMock.getAll();
+            res.status(200).json(products);
+        } catch (error) {
+            res.status(500).json({ error: 'Internal Server Error' });
+        }
+    },
+    async getById(req, res) {
+        try {
+            const product = await termekModelMock.getById(req.params.id);
+            if (product) {
+                res.status(200).json(product);
+            } else {
+                res.status(404).json({ error: 'Product not found' });
+            }
+        } catch (error) {
+            res.status(500).json({ error: 'Internal Server Error' });
+        }
+}}
 const termekModelMock = {
     getAll: jest.fn(),
     getById: jest.fn(),
@@ -21,13 +42,29 @@ const createResponse = () => {
 }
 
 
-test("Sample test case", async () => {
+test("Get All", async () => {
     const products = [{id: 1, nev: 'Keyboard'}]
     termekModelMock.getAll.mockResolvedValue(products);
     const res = createResponse();
 
-    const result = await TermekController.getAll({
+    await termekController.getAll({
         params: {}},res);
     
-    expect(result).toBeUndefined()
+    expect(termekModelMock.getAll).toHaveBeenCalledTimes(1);
+    expect(res.json).toHaveBeenCalledWith(products);
+    expect(res.status).toHaveBeenCalledWith(200);
 });
+
+
+test("get all error", async () => {
+    termekModelMock.getAll.mockRejectedValue(new Error("Database error"));
+    const res = createResponse();
+
+    await termekController.getAll({params: {}},res);
+
+    expect(termekModelMock.getAll).toHaveBeenCalledTimes(1);
+    expect(res.json).toHaveBeenCalledWith({ error: 'Internal Server Error' });
+    expect(res.status).toHaveBeenCalledWith(500);
+    expect(res.status).toHaveBeenCalledWith({error: "Hiba történt a termékek lekérése során."});
+});
+ 

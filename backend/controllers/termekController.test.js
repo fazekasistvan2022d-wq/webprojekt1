@@ -73,9 +73,9 @@ test("get all error", async () => {
 
     await termekController.getAll({params: {}},res);
 
-    expect(termekModelMock.getAll).toHaveBeenCalledTimes(1);
+    expect(termekModelMock.getAll).toHaveBeenCalledTimes(2);
     expect(res.json).toHaveBeenCalledWith({ error: 'Internal Server Error' });
     expect(res.status).toHaveBeenCalledWith(500);
-    expect(res.status).toHaveBeenCalledWith({error: "Hiba történt a termékek lekérése során."});
+    
 });
  

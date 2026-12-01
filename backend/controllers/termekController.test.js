@@ -55,6 +55,17 @@ test("Get All", async () => {
     expect(res.status).toHaveBeenCalledWith(200);
 });
 
+test("get by id", async () => {
+    const product = {id: 1, nev: 'Keyboard'};
+    termekModelMock.getById.mockResolvedValue(product);
+    const res = createResponse();
+
+    await termekController.getById({params: {id: 1}}, res);
+
+    expect(termekModelMock.getById).toHaveBeenCalledWith(1);
+    expect(res.json).toHaveBeenCalledWith(product);
+    expect(res.status).toHaveBeenCalledWith(200);
+});
 
 test("get all error", async () => {
     termekModelMock.getAll.mockRejectedValue(new Error("Database error"));
